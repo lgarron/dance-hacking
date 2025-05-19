@@ -1,10 +1,10 @@
-import type { CurrentHack } from "./index.js";
+import type { CurrentHack } from "../index.ts";
 import type {
   HackData,
   HackPatternString,
   HackSpecBeat,
   Milliseconds,
-} from "./types.js";
+} from "./types.ts";
 
 function log(str: string) {
   console.log(`[Beatcaster] ${str}`);
@@ -23,15 +23,17 @@ function hack(
         pattern[i],
       )
     ) {
-      const p = parseInt(pattern[i]) || parseInt(pattern[i], 26) - 9;
+      const p = parseInt(pattern[i], 10) || parseInt(pattern[i], 26) - 9;
       copy(p);
     } else if (pattern[i] === "[") {
       const p3 = pattern[i + 3];
       if (p3 !== "]") {
         log(`WARNING: Pattern is irregular. No closing ] at position ${i}${3}`);
       }
-      const p1 = parseInt(pattern[i + 1]) || parseInt(pattern[i + 1], 26) - 9;
-      const p2 = parseInt(pattern[i + 2]) || parseInt(pattern[i + 2], 26) - 9;
+      const p1 =
+        parseInt(pattern[i + 1], 10) || parseInt(pattern[i + 1], 26) - 9;
+      const p2 =
+        parseInt(pattern[i + 2], 10) || parseInt(pattern[i + 2], 26) - 9;
       blend(p1, p2);
       i += 3;
     } else {

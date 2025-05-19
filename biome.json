@@ -1,32 +1,17 @@
 {
   "$schema": "./node_modules/@biomejs/biome/configuration_schema.json",
-  "extends": ["./node_modules/@cubing/dev-config/biome/biome.json"],
+  "extends": [
+    "./node_modules/@cubing/dev-config/biome/biome.json",
+    "./node_modules/@cubing/dev-config/erasable/biome/biome.json"
+  ],
   "files": {
-    "includes": [
-      "**",
-      "!dist",
-      "!package.json",
-      "!src/vendor/FileSaver.ts",
-      "!src/vendor/id3.ts"
-    ]
+    "includes": ["**", "!package.json"]
   },
   "linter": {
     "rules": {
+      "a11y": { "useButtonType": "off", "useMediaCaption": "off" },
       "style": {
-        "noParameterAssign": "error",
-        "useAsConstAssertion": "error",
-        "useDefaultParameterLast": "error",
-        "useEnumInitializers": "error",
-        "useSelfClosingElements": "error",
-        "useConst": "error",
-        "useSingleVarDeclarator": "error",
-        "noUnusedTemplateLiteral": "error",
-        "noInferrableTypes": "error",
-        "noUselessElse": "error",
         "noNonNullAssertion": "off"
-      },
-      "complexity": {
-        "useArrowFunction": "off"
       }
     }
   }

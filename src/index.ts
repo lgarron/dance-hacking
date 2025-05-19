@@ -5,12 +5,22 @@ async function hashFile(file: File): Promise<string> {
 }
 
 class SongData {
+  public file: File; // Moved automatically for erasable syntax.
+  public localStorageKey: string; // Moved automatically for erasable syntax.
+  public displayElem: HTMLTextAreaElement; // Moved automatically for erasable syntax.
+  public songData: StoredSongData; // Moved automatically for erasable syntax.
+
   private constructor(
-    public file: File,
-    public localStorageKey: string,
-    public displayElem: HTMLTextAreaElement,
-    public songData: StoredSongData,
+    file: File,
+    localStorageKey: string,
+    displayElem: HTMLTextAreaElement,
+    songData: StoredSongData,
   ) {
+    this.songData = songData;
+    this.displayElem = displayElem;
+    this.localStorageKey = localStorageKey;
+    this.file = file;
+
     this.updateDisplay();
   }
 
@@ -79,7 +89,7 @@ ${JSON.stringify(beats)}`;
 
   persistData() {
     this.updateDisplay();
-    this.store(); // TODO: debounce
+    void this.store(); // TODO: debounce
   }
 }
 
@@ -127,23 +137,28 @@ class App {
 
   constructor() {
     const onFileCallback = async (file: File) => {
-      this.setSongData(await SongData.fromFile(file, this.beatListElem));
+      await this.setSongData(await SongData.fromFile(file, this.beatListElem));
 
       try {
-        setBackground(file);
+        await setBackground(file);
       } catch (e) {
         console.log(e);
       }
     };
     fileInputListener("#song_input", onFileCallback);
-    registerFileDragDrop(document.body, (file: File) => {
-      const dataTransfer = new DataTransfer();
-      dataTransfer.items.add(file);
-      const fileList = dataTransfer.files;
+    registerFileDragDrop(
+      document.body,
+      async (file: File) => {
+        const dataTransfer = new DataTransfer();
+        dataTransfer.items.add(file);
+        const fileList = dataTransfer.files;
 
-      document.querySelector<HTMLInputElement>("#song_input")!.files = fileList;
-      onFileCallback(file);
-    }, document.querySelector<HTMLSpanElement>("#drag_drop_feedback")!);
+        document.querySelector<HTMLInputElement>("#song_input")!.files =
+          fileList;
+        await onFileCallback(file);
+      },
+      document.querySelector<HTMLSpanElement>("#drag_drop_feedback")!,
+    );
 
     buttonListener("#add_beat", () => {
       if (this.songData) {
@@ -241,20 +256,22 @@ function buf2hex(buffer: ArrayBuffer): string {
 
 const app = new App();
 // biome-ignore lint/suspicious/noExplicitAny: This is for debuggin'
-(window as any).app = app;
+(globalThis as any).app = app;
+
+import { fromFile } from "id3js";
 
 /******** old code ********/
 
-import { Base64, FileAPIReader, getAllTags, loadTags } from "../vendor/id3";
-import { hackData } from "./beatcaster";
-import { registerFileDragDrop } from "./drag-drop-file";
+import type { ID3TagV2 } from "id3js/lib/id3Tag";
+import * as beatcaster from "./js/beatcaster.ts";
+import { registerFileDragDrop } from "./js/drag-drop-file.ts";
 import type {
   HackData,
   Milliseconds,
   SongBeatData,
   StoredSongData,
-} from "./types";
-import { createWaveFileData } from "./wav";
+} from "./js/types.ts";
+import { createWaveFileData } from "./js/wav.ts";
 
 function displayString(str: string) {
   console.log(str);
@@ -279,12 +296,13 @@ function hackSong(currentHack: CurrentHack, data: ArrayBuffer) {
   context.decodeAudioData(
     data,
     (buffer) => {
-      currentHack.hack_data = hackData(
+      currentHack.hack_data = beatcaster.hackData(
         currentHack,
         buffer,
         (document.getElementById("beat_pattern")! as HTMLInputElement).value,
         parseInt(
           (document.getElementById("overlap")! as HTMLInputElement).value,
+          10,
         ) / 100,
       );
 
@@ -306,7 +324,7 @@ function hackSong(currentHack: CurrentHack, data: ArrayBuffer) {
         outputAudioElem.play();
       }
     },
-    function (e) {
+    (e) => {
       displayString("Failed to decode audio file (unknown reason). :-(");
       console.log(e);
     },
@@ -318,50 +336,37 @@ function processAnalysis(currentHack: CurrentHack) {
 
   const reader = new FileReader();
 
-  reader.onload = function (fileEvent) {
+  reader.onload = (fileEvent) => {
     hackSong(currentHack, fileEvent.target!.result as ArrayBuffer);
   };
 
   reader.readAsArrayBuffer(currentHack.file!);
 }
 
-interface ID3ImageData {
-  format: string;
-  data: Array<number>;
-}
+async function loadImageFromID3(file: File): Promise<ArrayBuffer | undefined> {
+  const id3 = await fromFile(file);
+  if (!id3) {
+    return undefined;
+  }
 
-function loadImageFromID3(file: File): Promise<ID3ImageData | undefined> {
-  // TODO: how can we catch errors?
-  const {
-    promise,
-    resolve,
-    reject: _,
-  } = Promise.withResolvers<ID3ImageData | undefined>();
-  const reader = new FileAPIReader(file);
-  const url = file.name;
-  loadTags(
-    url,
-    function () {
-      console.log("Loaded ID3 tags.");
-      const tags = getAllTags(url);
-      resolve(tags.picture);
-    },
-    {
-      tags: ["picture"],
-      dataReader: reader,
-    },
-  );
-  return promise;
+  const image = (id3 as ID3TagV2).images?.[0]?.data;
+  if (!image) {
+    return undefined;
+  }
+
+  return image;
 }
 
 async function setBackground(file: File) {
   console.log("Loading ID3 tags.");
   const image = await loadImageFromID3(file);
+  if (!image) {
+    return;
+  }
+  const blob = new Blob([image]);
   if (typeof image !== "undefined") {
-    const base64 = `data:${
-      image.format
-    };base64,${Base64.encodeBytes(image.data)}`;
-    document.body.style.backgroundImage = `url(${JSON.stringify(base64)})`;
+    const url = URL.createObjectURL(blob);
+    document.body.style.backgroundImage = `url(${JSON.stringify(url)})`;
   } else {
     console.log("No image.");
   }

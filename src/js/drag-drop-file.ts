@@ -1,7 +1,7 @@
 export function registerFileDragDrop(
   domElement: HTMLElement,
   callback: (file: File) => void,
-  textFeedbackElement: HTMLElement
+  textFeedbackElement: HTMLElement,
 ) {
   const css_classes = {
     over: "drag_drop_over",
@@ -16,14 +16,14 @@ export function registerFileDragDrop(
   };
 
   function setDragDropVisualFeedback(type: "over" | "out" | "done") {
-      textFeedbackElement.innerHTML = feedback_text[type];
+    textFeedbackElement.innerHTML = feedback_text[type];
 
-      for (const className of Object.values(css_classes)) {
-        domElement.classList.remove(className);
-        textFeedbackElement.classList.remove(className);
-      }
-      domElement.classList.add(css_classes[type]);
-      textFeedbackElement.classList.add(css_classes[type]);
+    for (const className of Object.values(css_classes)) {
+      domElement.classList.remove(className);
+      textFeedbackElement.classList.remove(className);
+    }
+    domElement.classList.add(css_classes[type]);
+    textFeedbackElement.classList.add(css_classes[type]);
   }
 
   function dragEnter(event: DragEvent) {

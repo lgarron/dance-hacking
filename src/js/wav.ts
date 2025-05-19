@@ -1,4 +1,4 @@
-import type { HackData, HackSpecBeatBlend, HackSpecBeatCopy } from "./types";
+import type { HackData, HackSpecBeatBlend, HackSpecBeatCopy } from "./types.ts";
 
 type bufferData = Uint8Array<ArrayBuffer>;
 
@@ -7,19 +7,19 @@ const INT16_MAX = (1 << 15) - 1;
 
 // Based on audiojedit.js
 
-const writeString = function (s: string, a: bufferData, offset: number) {
+const writeString = (s: string, a: bufferData, offset: number) => {
   for (let i = 0; i < s.length; ++i) {
     a[offset + i] = s.charCodeAt(i);
   }
 };
 
-const writeInt16 = function (n: number, a: bufferData, offset: number) {
+const writeInt16 = (n: number, a: bufferData, offset: number) => {
   const intN = n | 0;
   a[offset + 0] = intN & 255;
   a[offset + 1] = (intN >> 8) & 255;
 };
 
-const writeInt32 = function (n: number, a: bufferData, offset: number) {
+const writeInt32 = (n: number, a: bufferData, offset: number) => {
   const intN = n | 0;
   a[offset + 0] = intN & 255;
   a[offset + 1] = (intN >> 8) & 255;
@@ -211,7 +211,7 @@ export function createWaveFileData(
   for (const segment of segments) {
     //console.log("Loop #" + i);
     const fn = segment.kind === "copy" ? copy : blend;
-    // @ts-ignore TypeScript doesn't have enough inference power to handle this.
+    // @ts-expect-error TypeScript doesn't have enough inference power to handle this.
     offset = fn(audioBuffer, waveFileData, offset, segment, overlap);
   }
 

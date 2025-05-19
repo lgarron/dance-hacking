@@ -1,9 +1,7 @@
 import { barelyServe } from "barely-a-dev-server";
 
-barelyServe({
+await barelyServe({
   entryRoot: "src",
   devDomain: "dancehack.localhost",
-  esbuildOptions: {
-    sourceRoot: "src",
-  },
+  esbuildOptions: { sourceRoot: "src", external: ["fs"] },
 });

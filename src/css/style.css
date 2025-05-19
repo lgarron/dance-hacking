@@ -64,6 +64,7 @@ audio {
 }
 
 .hidden {
+  /* biome-ignore lint/complexity/noImportantStyles: Legacy `.hidden` usage. */
   display: none !important;
 }
 

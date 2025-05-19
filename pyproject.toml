@@ -1,0 +1,23 @@
+[project]
+name = "dance-hacking"
+version = "0.1.0"
+description = "Add your description here"
+readme = "README.md"
+authors = [
+    { name = "Lucas Garron", email = "code@garron.net" }
+]
+requires-python = ">=3.13"
+dependencies = [
+    "argparse>=1.4.0",
+    "numpy>=2.5.5",
+    "ruff>=0.17.6",
+    "sets>=0.3.2",
+    "ty>=1.0.0",
+]
+
+[project.scripts]
+dance-hacking = "dance_hacking:main"
+
+[build-system]
+requires = ["uv_build>=0.13.6,<0.14.0"]
+build-backend = "uv_build"

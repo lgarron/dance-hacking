@@ -1,8 +1,11 @@
 import { barelyServe } from "barely-a-dev-server";
 
-barelyServe({
-  dev: false,
+await barelyServe({
   entryRoot: "src",
-  devDomain: "dancehack.localhost",
   outDir: "dist/garron.net/app/dance-hacker",
+  dev: false,
+  esbuildOptions: {
+    sourceRoot: "src",
+    external: ["fs"],
+  },
 });
